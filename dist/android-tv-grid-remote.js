@@ -1067,7 +1067,7 @@ const Gt = {
   left: "DPAD_LEFT",
   right: "DPAD_RIGHT",
   center: "DPAD_CENTER"
-}, ze = 24, He = 450, Re = 0.5;
+}, ze = 24, He = 450, Re = 1;
 let Y = class extends b {
   constructor() {
     super(...arguments), this.disabled = !1, this.activeZone = null, this.pointerId = null, this.startX = 0, this.startY = 0, this.pressedZone = null, this.swiped = !1, this.holdTriggered = !1, this.holdTimer = null, this.onPointerDown = (i) => {
@@ -2325,7 +2325,7 @@ let E = class extends b {
     if (t != null && t.remoteCommand && this.hass && this.config) {
       const e = t.remoteCommand;
       this.holdTimer = window.setTimeout(() => {
-        this.holdTriggered = !0, this.hass && this.config && q(this.hass, this.config.remote_entity, e, 0.5);
+        this.holdTriggered = !0, this.hass && this.config && q(this.hass, this.config.remote_entity, e, 1);
       }, 450);
     }
   }

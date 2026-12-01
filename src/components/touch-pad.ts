@@ -13,7 +13,7 @@ const ZONE_COMMANDS: Record<PadZone, string> = {
 
 const SWIPE_THRESHOLD_PX = 24;
 const HOLD_DELAY_MS = 450;
-const HOLD_COMMAND_SECS = 0.5;
+const HOLD_COMMAND_SECS = 1;
 
 @customElement('atgr-touch-pad')
 export class AtgrTouchPad extends LitElement {

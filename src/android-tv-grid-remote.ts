@@ -179,7 +179,7 @@ export class AndroidTvGridRemote extends LitElement {
       this.holdTimer = window.setTimeout(() => {
         this.holdTriggered = true;
         if (this.hass && this.config) {
-          sendRemoteCommand(this.hass, this.config.remote_entity, remoteCmd, 0.5);
+          sendRemoteCommand(this.hass, this.config.remote_entity, remoteCmd, 1);
         }
       }, 450);
     }
