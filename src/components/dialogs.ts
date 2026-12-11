@@ -2,37 +2,6 @@ import { LitElement, css, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import type { HomeAssistant } from '../types';
 
-const CHAR_KEYCODE_MAP: Record<string, string> = {
-  ' ': 'KEYCODE_SPACE',
-  '.': 'KEYCODE_PERIOD',
-  ',': 'KEYCODE_COMMA',
-  '-': 'KEYCODE_MINUS',
-  '=': 'KEYCODE_EQUALS',
-  '/': 'KEYCODE_SLASH',
-  '\\': 'KEYCODE_BACKSLASH',
-  ';': 'KEYCODE_SEMICOLON',
-  "'": 'KEYCODE_APOSTROPHE',
-  '@': 'KEYCODE_AT',
-  '+': 'KEYCODE_PLUS',
-  '*': 'KEYCODE_STAR',
-  '#': 'KEYCODE_POUND',
-  '[': 'KEYCODE_LEFT_BRACKET',
-  ']': 'KEYCODE_RIGHT_BRACKET',
-  '`': 'KEYCODE_GRAVE',
-};
-
-function textToKeycodes(input: string): string[] {
-  const codes: string[] = [];
-  for (const ch of input) {
-    if (/^[a-zA-Z0-9]$/.test(ch)) {
-      codes.push(`KEYCODE_${ch.toUpperCase()}`);
-    } else if (ch in CHAR_KEYCODE_MAP) {
-      codes.push(CHAR_KEYCODE_MAP[ch]);
-    }
-  }
-  return codes;
-}
-
 @customElement('atgr-keyboard-dialog')
 export class AtgrKeyboardDialog extends LitElement {
   @property({ attribute: false }) hass?: HomeAssistant;
@@ -59,34 +28,29 @@ export class AtgrKeyboardDialog extends LitElement {
     }).services;
     const hasAdb = Boolean(this.entityId && services?.androidtv?.adb_command);
 
-    if (hasAdb) {
-      const escaped = val.replace(/'/g, "'\\''").replace(/ /g, '%s');
-      await this.hass.callService(
-        'androidtv',
-        'adb_command',
-        { command: `input text '${escaped}'` },
-        { entity_id: this.entityId },
-      );
+    try {
+      if (hasAdb) {
+        const escaped = val.replace(/'/g, "'\\''").replace(/ /g, '%s');
+        await this.hass.callService(
+          'androidtv',
+          'adb_command',
+          { command: `input text '${escaped}'` },
+          { entity_id: this.entityId },
+        );
+      } else {
+        if (!this.remoteEntity) return;
+        await this.hass.callService(
+          'remote',
+          'send_command',
+          { command: `text:${val}` },
+          { entity_id: this.remoteEntity },
+        );
+      }
       this.text = '';
       this.close();
-      return;
+    } catch (err) {
+      this.errorMsg = err instanceof Error ? err.message : String(err);
     }
-
-    if (!this.remoteEntity) return;
-    const keycodes = textToKeycodes(val);
-    if (keycodes.length === 0) {
-      this.errorMsg = 'Only ASCII letters, numbers, and basic symbols are supported without Android TV (ADB).';
-      return;
-    }
-
-    await this.hass.callService(
-      'remote',
-      'send_command',
-      { command: keycodes },
-      { entity_id: this.remoteEntity },
-    );
-    this.text = '';
-    this.close();
   }
 
   render() {
