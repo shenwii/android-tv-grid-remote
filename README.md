@@ -35,10 +35,10 @@ A modular, grid-based Android TV & universal remote card for Home Assistant Love
 ### Option 1: HACS (Recommended)
 
 1. Open **HACS** in your Home Assistant instance.
-2. Go to **Frontend** (or **Dashboard**), click the three-dot menu in the top right, and select **Custom repositories**.
-3. Add `https://github.com/shenwii/android-tv-grid-remote` with category **Dashboard** (or **Lovelace**).
-4. Search for **Android TV Grid Remote** and click **Download**.
-5. Refresh your browser cache.
+2. Search for **Android TV Grid Remote** and click **Download**.
+3. Refresh your browser cache.
+
+> If it is not yet listed in your HACS catalog, you can add `https://github.com/shenwii/android-tv-grid-remote` via **Custom repositories** (category: **Dashboard** / **Lovelace**) and then download it.
 
 ### Option 2: Manual Installation
 

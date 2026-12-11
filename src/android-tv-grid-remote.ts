@@ -456,6 +456,7 @@ export class AndroidTvGridRemote extends LitElement {
       <atgr-keyboard-dialog
         .hass=${this.hass}
         .remoteEntity=${this.config.remote_entity}
+        .entityId=${this.config.entity ?? ''}
         .open=${this.keyboardOpen}
         @atgr-close=${() => {
           this.keyboardOpen = false;

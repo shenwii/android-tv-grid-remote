@@ -35,10 +35,10 @@ Home Assistant Lovelace 向けのモジュール式グリッド型 Android TV・
 ### 方法 1：HACS を使う（推奨）
 
 1. Home Assistant で **HACS** を開きます。
-2. **Frontend**（または **Dashboard**）を開き、右上の三点メニューから **Custom repositories（カスタムリポジトリ）** を選択します。
-3. リポジトリ URL に `https://github.com/shenwii/android-tv-grid-remote`、カテゴリに **Dashboard**（または **Lovelace**）を指定して追加します。
-4. **Android TV Grid Remote** を検索して **Download** をクリックします。
-5. ブラウザのキャッシュをリロードします。
+2. **Android TV Grid Remote** を検索して **Download** をクリックします。
+3. ブラウザのキャッシュをリロードします。
+
+> HACS のデフォルトカタログにまだ表示されない場合は、右上の三点メニューから **Custom repositories（カスタムリポジトリ）** を開き、`https://github.com/shenwii/android-tv-grid-remote`（カテゴリ：**Dashboard** または **Lovelace**）を追加してからダウンロードしてください。
 
 ### 方法 2：手動インストール
 

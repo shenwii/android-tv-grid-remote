@@ -35,10 +35,10 @@
 ### 方式一：通过 HACS 安装（推荐）
 
 1. 在 Home Assistant 中打开 **HACS**。
-2. 进入 **前端（Frontend / Dashboard）**，点击右上角三点菜单，选择 **自定义存储库（Custom repositories）**。
-3. 添加仓库地址 `https://github.com/shenwii/android-tv-grid-remote`，类别选择 **Dashboard**（或 **Lovelace**）。
-4. 搜索 **Android TV Grid Remote** 并点击 **下载**。
-5. 刷新浏览器缓存即可使用。
+2. 搜索 **Android TV Grid Remote** 并点击 **下载**。
+3. 刷新浏览器缓存即可使用。
+
+> 如果在 HACS 默认列表中暂未搜到，可点击右上角三点菜单进入 **自定义存储库（Custom repositories）**，添加 `https://github.com/shenwii/android-tv-grid-remote`（类别选择 **Dashboard** 或 **Lovelace**）后再搜索下载。
 
 ### 方式二：手动安装
 

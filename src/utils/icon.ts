@@ -1,30 +1,70 @@
 import { html, nothing, type TemplateResult } from 'lit';
-import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 
-const FORBIDDEN_SVG_TAGS = new Set([
-  'script',
-  'foreignobject',
-  'iframe',
-  'object',
-  'embed',
-  'audio',
-  'video',
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+const ALLOWED_SVG_TAGS = new Set([
+  'svg',
+  'g',
+  'path',
+  'circle',
+  'rect',
+  'line',
+  'polyline',
+  'polygon',
+  'ellipse',
+  'defs',
+  'lineargradient',
+  'radialgradient',
+  'stop',
+  'clippath',
+  'mask',
+  'pattern',
+  'symbol',
+  'title',
+  'desc',
+  'text',
+  'tspan',
 ]);
 
-function sanitizeSvg(rawSvg: string): string | null {
+function isDangerousAttrValue(name: string, rawValue: string): boolean {
+  const normalized = rawValue.replace(/[\u0000-\u0020\u007f]+/g, '').toLowerCase();
+  if (
+    normalized.includes('javascript:') ||
+    normalized.includes('vbscript:') ||
+    normalized.includes('data:text/html')
+  ) {
+    return true;
+  }
+  if (
+    name === 'style' &&
+    (normalized.includes('expression(') || /url\((?!#)/i.test(normalized))
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function sanitizeSvg(rawSvg: string): Element | null {
   try {
     const parser = new DOMParser();
     const doc = parser.parseFromString(rawSvg.trim(), 'image/svg+xml');
-    const parseError = doc.querySelector('parsererror');
-    if (parseError) return null;
+    if (doc.querySelector('parsererror')) return null;
 
     const svg = doc.documentElement;
-    if (!svg || svg.tagName.toLowerCase() !== 'svg') return null;
+    if (
+      !svg ||
+      svg.namespaceURI !== SVG_NS ||
+      svg.localName.toLowerCase() !== 'svg'
+    ) {
+      return null;
+    }
 
     const walk = (el: Element) => {
-      const children = Array.from(el.children);
-      for (const child of children) {
-        if (FORBIDDEN_SVG_TAGS.has(child.tagName.toLowerCase())) {
+      for (const child of Array.from(el.children)) {
+        if (
+          child.namespaceURI !== SVG_NS ||
+          !ALLOWED_SVG_TAGS.has(child.localName.toLowerCase())
+        ) {
           child.remove();
           continue;
         }
@@ -33,10 +73,11 @@ function sanitizeSvg(rawSvg: string): string | null {
 
       for (const attr of Array.from(el.attributes)) {
         const name = attr.name.toLowerCase();
-        const val = attr.value.trim().toLowerCase();
+        const localName = attr.localName.toLowerCase();
         if (
           name.startsWith('on') ||
-          ((name === 'href' || name === 'xlink:href') && val.startsWith('javascript:'))
+          localName === 'href' ||
+          isDangerousAttrValue(localName, attr.value)
         ) {
           el.removeAttribute(attr.name);
         }
@@ -51,7 +92,7 @@ function sanitizeSvg(rawSvg: string): string | null {
       svg.setAttribute('fill', 'currentColor');
     }
 
-    return new XMLSerializer().serializeToString(svg);
+    return document.importNode(svg, true);
   } catch {
     return null;
   }
@@ -62,11 +103,11 @@ export function renderIcon(icon?: string): TemplateResult | typeof nothing {
   const trimmed = icon.trim();
   if (!trimmed) return nothing;
 
-  // 1. Inline <svg>
+  // 1. Inline <svg> (rendered directly as a sanitized DOM node, never reparsed)
   if (trimmed.toLowerCase().startsWith('<svg')) {
     const cleanSvg = sanitizeSvg(trimmed);
     if (!cleanSvg) return nothing;
-    return html`<span class="atgr-svg-icon">${unsafeHTML(cleanSvg)}</span>`;
+    return html`<span class="atgr-svg-icon">${cleanSvg}</span>`;
   }
 
   // 2. Image URL or Base64 data URI

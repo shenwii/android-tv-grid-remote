@@ -1,31 +1,90 @@
 import { LitElement, css, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import type { HomeAssistant } from '../types';
-import { launchRemoteActivity, sendRemoteCommand } from '../utils/actions';
+
+const CHAR_KEYCODE_MAP: Record<string, string> = {
+  ' ': 'KEYCODE_SPACE',
+  '.': 'KEYCODE_PERIOD',
+  ',': 'KEYCODE_COMMA',
+  '-': 'KEYCODE_MINUS',
+  '=': 'KEYCODE_EQUALS',
+  '/': 'KEYCODE_SLASH',
+  '\\': 'KEYCODE_BACKSLASH',
+  ';': 'KEYCODE_SEMICOLON',
+  "'": 'KEYCODE_APOSTROPHE',
+  '@': 'KEYCODE_AT',
+  '+': 'KEYCODE_PLUS',
+  '*': 'KEYCODE_STAR',
+  '#': 'KEYCODE_POUND',
+  '[': 'KEYCODE_LEFT_BRACKET',
+  ']': 'KEYCODE_RIGHT_BRACKET',
+  '`': 'KEYCODE_GRAVE',
+};
+
+function textToKeycodes(input: string): string[] {
+  const codes: string[] = [];
+  for (const ch of input) {
+    if (/^[a-zA-Z0-9]$/.test(ch)) {
+      codes.push(`KEYCODE_${ch.toUpperCase()}`);
+    } else if (ch in CHAR_KEYCODE_MAP) {
+      codes.push(CHAR_KEYCODE_MAP[ch]);
+    }
+  }
+  return codes;
+}
 
 @customElement('atgr-keyboard-dialog')
 export class AtgrKeyboardDialog extends LitElement {
   @property({ attribute: false }) hass?: HomeAssistant;
   @property({ type: String }) remoteEntity = '';
+  @property({ type: String }) entityId = '';
   @property({ type: Boolean }) open = false;
 
   @state() private text = '';
-  @state() private mode: 'activity' | 'command' = 'activity';
+  @state() private errorMsg = '';
 
   private close(): void {
+    this.errorMsg = '';
     this.dispatchEvent(new CustomEvent('atgr-close', { bubbles: true, composed: true }));
   }
 
   private async submit(e?: Event): Promise<void> {
     e?.preventDefault();
-    const val = this.text.trim();
-    if (!val || !this.hass || !this.remoteEntity) return;
+    const val = this.text;
+    if (!val.trim() || !this.hass) return;
+    this.errorMsg = '';
 
-    if (this.mode === 'activity') {
-      await launchRemoteActivity(this.hass, this.remoteEntity, val);
-    } else {
-      await sendRemoteCommand(this.hass, this.remoteEntity, val);
+    const services = (this.hass as unknown as {
+      services?: Record<string, Record<string, unknown>>;
+    }).services;
+    const hasAdb = Boolean(this.entityId && services?.androidtv?.adb_command);
+
+    if (hasAdb) {
+      const escaped = val.replace(/'/g, "'\\''").replace(/ /g, '%s');
+      await this.hass.callService(
+        'androidtv',
+        'adb_command',
+        { command: `input text '${escaped}'` },
+        { entity_id: this.entityId },
+      );
+      this.text = '';
+      this.close();
+      return;
     }
+
+    if (!this.remoteEntity) return;
+    const keycodes = textToKeycodes(val);
+    if (keycodes.length === 0) {
+      this.errorMsg = 'Only ASCII letters, numbers, and basic symbols are supported without Android TV (ADB).';
+      return;
+    }
+
+    await this.hass.callService(
+      'remote',
+      'send_command',
+      { command: keycodes },
+      { entity_id: this.remoteEntity },
+    );
     this.text = '';
     this.close();
   }
@@ -37,41 +96,25 @@ export class AtgrKeyboardDialog extends LitElement {
       <div class="backdrop" @click=${this.close}>
         <div class="dialog" @click=${(e: Event) => e.stopPropagation()}>
           <div class="header">
-            <span>Remote Input / Activity</span>
+            <span>Send Text</span>
             <button type="button" class="close-btn" @click=${this.close}>
               <ha-icon icon="mdi:close"></ha-icon>
             </button>
           </div>
 
           <form @submit=${this.submit}>
-            <div class="mode-tabs">
-              <button
-                type="button"
-                class="tab ${this.mode === 'activity' ? 'active' : ''}"
-                @click=${() => (this.mode = 'activity')}
-              >
-                Activity / URI
-              </button>
-              <button
-                type="button"
-                class="tab ${this.mode === 'command' ? 'active' : ''}"
-                @click=${() => (this.mode = 'command')}
-              >
-                Command
-              </button>
-            </div>
-
             <input
               type="text"
               class="text-input"
               .value=${this.text}
-              placeholder=${this.mode === 'activity'
-                ? 'e.g. https://www.youtube.com or app package'
-                : 'e.g. HOME, DPAD_CENTER'}
+              placeholder="Enter text to send to TV..."
               @input=${(e: Event) => {
                 this.text = (e.target as HTMLInputElement).value;
+                if (this.errorMsg) this.errorMsg = '';
               }}
             />
+
+            ${this.errorMsg ? html`<div class="error-msg">${this.errorMsg}</div>` : nothing}
 
             <div class="actions">
               <button type="button" class="btn secondary" @click=${this.close}>
@@ -129,29 +172,6 @@ export class AtgrKeyboardDialog extends LitElement {
       border-radius: 50%;
     }
 
-    .mode-tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .tab {
-      flex: 1;
-      padding: 6px 10px;
-      border-radius: 10px;
-      border: 1px solid rgba(128, 128, 128, 0.3);
-      background: transparent;
-      color: inherit;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    .tab.active {
-      background: var(--primary-color, #03a9f4);
-      border-color: var(--primary-color, #03a9f4);
-      color: #ffffff;
-    }
-
     .text-input {
       width: 100%;
       box-sizing: border-box;
@@ -163,6 +183,13 @@ export class AtgrKeyboardDialog extends LitElement {
       font-size: 14px;
       outline: none;
       margin-bottom: 14px;
+    }
+
+    .error-msg {
+      color: #ff6b6b;
+      font-size: 12px;
+      margin: -6px 0 12px;
+      line-height: 1.4;
     }
 
     .actions {
