@@ -1,6 +1,6 @@
 {
   "name": "android-tv-grid-remote",
-  "version": "0.1.0",
+  "version": "0.5.2",
   "description": "A modular, grid-based Android TV & universal remote card for Home Assistant",
   "type": "module",
   "main": "dist/android-tv-grid-remote.js",
