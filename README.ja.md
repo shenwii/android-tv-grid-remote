@@ -1,6 +1,6 @@
 # Android TV Grid Remote
 
-[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
+[![hacs_badge](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://github.com/hacs/integration)
 [![GitHub Release](https://img.shields.io/github/release/shenwii/android-tv-grid-remote.svg)](https://github.com/shenwii/android-tv-grid-remote/releases)
 [![License](https://img.shields.io/github/license/shenwii/android-tv-grid-remote.svg)](LICENSE)
 
@@ -34,11 +34,11 @@ Home Assistant Lovelace 向けのモジュール式グリッド型 Android TV・
 
 ### 方法 1：HACS を使う（推奨）
 
-1. Home Assistant で **HACS** を開きます。
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=shenwii&repository=android-tv-grid-remote&category=plugin)
+
+1. Home Assistant で **HACS** を開きます（または上のボタンから直接開きます）。
 2. **Android TV Grid Remote** を検索して **Download** をクリックします。
 3. ブラウザのキャッシュをリロードします。
-
-> HACS のデフォルトカタログにまだ表示されない場合は、右上の三点メニューから **Custom repositories（カスタムリポジトリ）** を開き、`https://github.com/shenwii/android-tv-grid-remote`（カテゴリ：**Dashboard** または **Lovelace**）を追加してからダウンロードしてください。
 
 ### 方法 2：手動インストール
 

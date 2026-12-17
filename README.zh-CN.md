@@ -1,6 +1,6 @@
 # Android TV Grid Remote
 
-[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
+[![hacs_badge](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://github.com/hacs/integration)
 [![GitHub Release](https://img.shields.io/github/release/shenwii/android-tv-grid-remote.svg)](https://github.com/shenwii/android-tv-grid-remote/releases)
 [![License](https://img.shields.io/github/license/shenwii/android-tv-grid-remote.svg)](LICENSE)
 
@@ -34,11 +34,11 @@
 
 ### 方式一：通过 HACS 安装（推荐）
 
-1. 在 Home Assistant 中打开 **HACS**。
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=shenwii&repository=android-tv-grid-remote&category=plugin)
+
+1. 在 Home Assistant 中打开 **HACS**（或点击上方按钮一键跳转）。
 2. 搜索 **Android TV Grid Remote** 并点击 **下载**。
 3. 刷新浏览器缓存即可使用。
-
-> 如果在 HACS 默认列表中暂未搜到，可点击右上角三点菜单进入 **自定义存储库（Custom repositories）**，添加 `https://github.com/shenwii/android-tv-grid-remote`（类别选择 **Dashboard** 或 **Lovelace**）后再搜索下载。
 
 ### 方式二：手动安装
 
